@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  id        String    @id @default(uuid())
+  name      String
+  nodes     String    @default("[]")
+  edges     String    @default("[]")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  patients  Patient[]
+}
+
+model Patient {
+  id               String   @id @default(uuid())
+  firstName        String
+  lastName         String
+  email            String?
+  phone            String?
+  hasWhatsApp      Boolean  @default(false)
+  workflowId       String
+  workflow         Workflow @relation(fields: [workflowId], references: [id])
+  currentNodeId    String?
+  completedNodeIds String   @default("[]")
+  createdAt        DateTime @default(now())
+}
