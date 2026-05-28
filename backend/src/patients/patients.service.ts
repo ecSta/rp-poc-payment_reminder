@@ -56,6 +56,47 @@ export class PatientsService {
     });
   }
 
+  async confirmPayment(id: string) {
+    const patient = await this.prisma.patient.findUnique({
+      where: { id },
+      include: { workflow: true },
+    });
+    if (!patient) throw new NotFoundException(`Patient ${id} introuvable`);
+
+    const nodes: { id: string; type: string; data?: { params?: { paymentStatus?: string } } }[] =
+      JSON.parse(patient.workflow.nodes);
+
+    const paidEndNode =
+      nodes.find((n) => n.type === 'end' && n.data?.params?.paymentStatus === 'paid') ??
+      nodes.find((n) => n.type === 'end');
+
+    if (!paidEndNode) throw new NotFoundException('Aucun nœud de fin trouvé dans ce workflow');
+
+    const completedIds: string[] = JSON.parse(patient.completedNodeIds);
+    const newCompleted = completedIds.includes(paidEndNode.id)
+      ? completedIds
+      : [...completedIds, paidEndNode.id];
+
+    const updated = await this.prisma.patient.update({
+      where: { id },
+      data: {
+        currentNodeId: paidEndNode.id,
+        completedNodeIds: JSON.stringify(newCompleted),
+      },
+      include: { workflow: true },
+    });
+
+    return {
+      ...updated,
+      completedNodeIds: JSON.parse(updated.completedNodeIds),
+      workflow: {
+        ...updated.workflow,
+        nodes: JSON.parse(updated.workflow.nodes),
+        edges: JSON.parse(updated.workflow.edges),
+      },
+    };
+  }
+
   async findOne(id: string) {
     const patient = await this.prisma.patient.findUnique({
       where: { id },

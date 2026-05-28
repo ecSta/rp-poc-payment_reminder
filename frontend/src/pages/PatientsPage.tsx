@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { listPatients } from '../api/patients';
+import { useLocation } from 'react-router-dom';
+import { listPatients, confirmPayment } from '../api/patients';
 import type { PatientSummary } from '../types';
 import { PATIENT_STATUS_LABELS, PATIENT_STATUS_COLORS } from '../types';
+import { PatientDrawer } from '../components/PatientDrawer';
 
 export function PatientsPage() {
+  const location = useLocation();
   const [patients, setPatients] = useState<PatientSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [selectedPatient, setSelectedPatient] = useState<PatientSummary | null>(null);
 
   useEffect(() => {
     listPatients()
-      .then(setPatients)
+      .then((list) => {
+        setPatients(list);
+        const openId = (location.state as { openPatientId?: string } | null)?.openPatientId;
+        if (openId) {
+          const match = list.find((p) => p.id === openId);
+          if (match) setSelectedPatient(match);
+        }
+      })
       .catch((e) => setError((e as Error).message))
       .finally(() => setLoading(false));
   }, []);
@@ -94,7 +104,7 @@ export function PatientsPage() {
           ) : (
             <div className="patient-grid">
               {activePatients.map((p) => (
-                <Link key={p.id} to={`/patients/${p.id}`} className="patient-card" style={{ position: 'relative' }}>
+                <div key={p.id} className="patient-card" style={{ position: 'relative', cursor: 'pointer' }} onClick={() => setSelectedPatient(p)}>
                   <span
                     className="patient-status-dot"
                     style={{ background: PATIENT_STATUS_COLORS[p.status] }}
@@ -123,7 +133,7 @@ export function PatientsPage() {
                       ▶ En cours : nœud {p.currentNodeId}
                     </div>
                   )}
-                </Link>
+                </div>
               ))}
             </div>
           )}
@@ -136,7 +146,7 @@ export function PatientsPage() {
               </div>
               <div className="patient-list-compact">
                 {completedPatients.map((p) => (
-                  <Link key={p.id} to={`/patients/${p.id}`} className="patient-card-compact">
+                  <div key={p.id} className="patient-card-compact" style={{ cursor: 'pointer' }} onClick={() => setSelectedPatient(p)}>
                     <div className="patient-avatar patient-avatar-sm">{initials(p)}</div>
                     <div className="patient-name" style={{ flex: '0 0 auto', minWidth: 140 }}>
                       {p.firstName} {p.lastName}
@@ -148,13 +158,23 @@ export function PatientsPage() {
                     <span className="patient-badge badge-workflow" style={{ flex: '0 0 auto' }}>
                       ⚡ {p.workflow.name}
                     </span>
-                  </Link>
+                  </div>
                 ))}
               </div>
             </div>
           )}
         </>
       )}
+      <PatientDrawer
+        patient={selectedPatient}
+        onClose={() => setSelectedPatient(null)}
+        onConfirmPayment={async (id) => {
+          await confirmPayment(id);
+          const list = await listPatients();
+          setPatients(list);
+          setSelectedPatient(list.find((p) => p.id === id) ?? null);
+        }}
+      />
     </div>
   );
 }

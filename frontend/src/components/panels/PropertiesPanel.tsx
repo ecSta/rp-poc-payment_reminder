@@ -124,9 +124,23 @@ export function PropertiesPanel({ node, onUpdate, onDelete, onClose }: PropsPane
           </div>
         )}
 
-        {(type === 'start' || type === 'end') && (
+        {type === 'start' && (
           <div style={{ fontSize: 13, color: 'var(--slate-400)', textAlign: 'center', padding: '.5rem 0' }}>
             Ce nœud n'a pas de paramètres éditables.
+          </div>
+        )}
+
+        {type === 'end' && (
+          <div className="form-group">
+            <label className="form-label">Statut de paiement</label>
+            <select
+              className="form-select"
+              value={params.paymentStatus ?? 'pending'}
+              onChange={(e) => setParam('paymentStatus', e.target.value)}
+            >
+              <option value="pending">⏳ Paiement en attente</option>
+              <option value="paid">💰 Paiement effectué</option>
+            </select>
           </div>
         )}
       </div>

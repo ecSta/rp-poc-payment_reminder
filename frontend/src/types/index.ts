@@ -17,6 +17,7 @@ export interface WorkflowNodeParams {
   subject?: string;
   body?: string;
   conditionKey?: string;
+  paymentStatus?: 'pending' | 'paid';
 }
 
 export interface WorkflowNodeData extends Record<string, unknown> {
@@ -101,5 +102,5 @@ export const NODE_DEFAULT_PARAMS: Record<NodeType, WorkflowNodeParams> = {
   send_postal: { body: '' },
   wait: { days: 1 },
   condition: { conditionKey: 'has_email' },
-  end: {},
+  end: { paymentStatus: 'pending' },
 };

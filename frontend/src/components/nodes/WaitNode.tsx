@@ -8,8 +8,24 @@ export function WaitNode({ data, selected }: NodeProps<AppNode>) {
   return (
     <>
       <Handle type="target" position={Position.Top} />
-      <BaseNode nodeType="wait" data={data} selected={selected} icon="⏳" typeLabel="Temporisation" detail={detail} />
-      <Handle type="source" position={Position.Bottom} />
+      <BaseNode nodeType="wait" data={data} selected={selected} icon="⏳" typeLabel="Temporisation" detail={detail}>
+        <div className="condition-handles" style={{ marginTop: '.25rem' }}>
+          <span>⏩ Suite</span>
+          <span>💰 Paiement reçu</span>
+        </div>
+      </BaseNode>
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        id="next"
+        style={{ left: '30%', transform: 'translateX(-50%)' }}
+      />
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        id="payment"
+        style={{ left: '70%', transform: 'translateX(-50%)' }}
+      />
     </>
   );
 }

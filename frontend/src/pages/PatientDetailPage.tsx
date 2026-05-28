@@ -73,7 +73,7 @@ export function PatientDetailPage() {
   return (
     <div className="patient-detail-layout">
       <div className="patient-detail-header">
-        <Link to="/patients" className="btn btn-ghost btn-sm">← Retour</Link>
+        <Link to="/patients" state={{ openPatientId: patient.id }} className="btn btn-ghost btn-sm">← Retour</Link>
         <div className="patient-avatar" style={{ width: 44, height: 44, fontSize: 17 }}>
           {(patient.firstName[0] + patient.lastName[0]).toUpperCase()}
         </div>

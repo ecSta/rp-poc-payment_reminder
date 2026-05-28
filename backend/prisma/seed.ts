@@ -121,6 +121,36 @@ async function main() {
   });
   console.log(`Created patient: ${alice.firstName} ${alice.lastName}`);
 
+  // Workflow B — étape temporisation 1 (n-wait-3 : attend 3 jours avant 1er email)
+  const marc = await prisma.patient.create({
+    data: {
+      firstName: 'Marc',
+      lastName: 'Dupont',
+      email: 'marc.dupont@example.com',
+      phone: '+33677112233',
+      hasWhatsApp: false,
+      workflowId: workflowB.id,
+      currentNodeId: 'n-wait-3',
+      completedNodeIds: JSON.stringify(['n-start']),
+    },
+  });
+  console.log(`Created patient: ${marc.firstName} ${marc.lastName}`);
+
+  // Workflow B — étape temporisation 2 (n-wait-7 : 1er email envoyé, attend 7 jours avant 2e email)
+  const sophie = await prisma.patient.create({
+    data: {
+      firstName: 'Sophie',
+      lastName: 'Bernard',
+      email: 'sophie.bernard@example.com',
+      phone: null,
+      hasWhatsApp: true,
+      workflowId: workflowB.id,
+      currentNodeId: 'n-wait-7',
+      completedNodeIds: JSON.stringify(['n-start', 'n-wait-3', 'n-send-email-1']),
+    },
+  });
+  console.log(`Created patient: ${sophie.firstName} ${sophie.lastName}`);
+
   console.log('Seed complete.');
 }
 

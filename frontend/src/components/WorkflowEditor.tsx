@@ -56,7 +56,11 @@ export function WorkflowEditor({ workflowId, initialName, initialNodes, initialE
 
   const onConnect = useCallback(
     (params: Connection) => {
-      const label = params.sourceHandle === 'yes' ? 'Oui' : params.sourceHandle === 'no' ? 'Non' : undefined;
+      const label =
+        params.sourceHandle === 'yes' ? 'Oui'
+        : params.sourceHandle === 'no' ? 'Non'
+        : params.sourceHandle === 'payment' ? '💰 Paiement reçu'
+        : undefined;
       setEdges((eds) =>
         addEdge(
           {
